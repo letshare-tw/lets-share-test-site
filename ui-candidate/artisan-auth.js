@@ -14,9 +14,9 @@
   if(!user){gate('沿用樂享家測試站的 Google 帳號，核對本人身份後進入。','login');return;}
   const state=await request('status');
   if(!state.activated){gate('身份已確認。請由本人啟用測試工作站。','activate');return;}
-  window.LX_ARTISAN_STATE=state;
+  window.LX_ARTISAN_STATE=state;window.LX_ARTISAN_OWNER=user.id;
   const person=document.querySelector('.side-person');if(person)person.innerHTML='<div class="avatar">'+esc((state.display_name||'職').slice(0,1))+'</div><div>'+esc(state.display_name)+'<small>本人測試工作站</small></div>';
-  const script=document.createElement('script');script.src='artisan-app.js?v=ARTISAN-CAMERA-08';
+  const script=document.createElement('script');script.src='artisan-app.js?v=ARTISAN-CATALOG-09';
   script.onload=()=>{ready=true;document.body.classList.remove('auth-pending');};
   script.onerror=()=>gate('工作站程式載入失敗，請重新整理。');document.body.append(script);
  }catch(e){gate(copy[e.code]||'登入或工作站讀取未完成，請重新整理重試。');}finally{loading=false;}}
