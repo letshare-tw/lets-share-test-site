@@ -32,8 +32,26 @@ h1{font-size:24px;margin:0 0 10px}p{font-size:15px;line-height:1.8;color:#758178
 button{display:block;width:100%;margin-top:20px;min-height:48px;padding:12px;border:0;border-radius:12px;font:inherit;font-weight:650;background:#eef3eb;color:#35704b;cursor:pointer}
 .note{font-size:12px;margin-top:20px;color:#909990}
 @media(prefers-reduced-motion:reduce){.symbol{transition:none}.control input:checked~.symbol-space .symbol{animation:none}.control input:checked~.symbol-space path{animation:none;opacity:1;stroke-dashoffset:0}.control input:checked~.symbol-space .ground{animation:none}}
-</style></head><body><main><h1>樂享家・彈性勾選</h1><p>點一下綠色方框，看看彈跳變形的效果。</p><div class="stage"><label class="control"><input id="elasticCheck" type="checkbox" aria-label="勾選確認"><span class="symbol-space" aria-hidden="true"><span class="ground"></span><span class="symbol"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg></span></span><span class="caption">勾選確認</span></label></div><p id="state" role="status" aria-live="polite">尚未勾選</p><button type="button" id="replay">重播動畫</button><p class="note">動畫示範，不會更動訂單或商品資料。</p></main><script>
+
+/* CHECK-ELASTIC-02: matching reverse bounce, only after user unchecks. */
+.control input.unchecking:not(:checked)~.symbol-space .symbol{animation:elastic-uncheck 920ms both}
+.control input.unchecking:not(:checked)~.symbol-space path{animation:erase-check 920ms both}
+.control input.unchecking:not(:checked)~.symbol-space .ground{animation:ground-shadow 920ms both}
+@keyframes elastic-uncheck{
+0%{transform:translateY(0) scale(1,1);border-radius:50%;background:var(--orange);border-color:var(--orange);animation-timing-function:ease-in}
+12%{transform:translateY(4px) scale(1.14,.82);border-radius:50%;background:var(--orange);border-color:var(--orange);animation-timing-function:cubic-bezier(.15,.65,.25,1)}
+35%{transform:translateY(-48px) scale(.86,1.16);border-radius:32%;background:var(--orange);border-color:var(--orange);animation-timing-function:cubic-bezier(.55,0,.85,.4)}
+55%{transform:translateY(3px) scale(1.24,.73);border-radius:18px;background:transparent;border-color:var(--green);animation-timing-function:cubic-bezier(.15,.65,.25,1)}
+72%{transform:translateY(-15px) scale(.94,1.08);border-radius:15px;background:transparent;border-color:var(--green);animation-timing-function:ease-in}
+84%{transform:translateY(2px) scale(1.10,.9);border-radius:15px;animation-timing-function:ease-out}
+93%{transform:translateY(-3px) scale(.98,1.02);border-radius:15px}
+100%{transform:translateY(0) scale(1,1);border-radius:15px;background:transparent;border-color:var(--green)}
+}
+@keyframes erase-check{0%,12%{opacity:1;stroke-dashoffset:0}35%{opacity:1;stroke-dashoffset:16}50%,100%{opacity:0;stroke-dashoffset:32}}
+@media(prefers-reduced-motion:reduce){.control input.unchecking:not(:checked)~.symbol-space .symbol,.control input.unchecking:not(:checked)~.symbol-space path,.control input.unchecking:not(:checked)~.symbol-space .ground{animation:none}}
+</style></head><body><main><h1>樂享家・彈性勾選</h1><p>勾選與取消，都會彈跳變形。點一下試試看。</p><div class="stage"><label class="control"><input id="elasticCheck" type="checkbox" aria-label="勾選確認"><span class="symbol-space" aria-hidden="true"><span class="ground"></span><span class="symbol"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg></span></span><span class="caption">勾選確認</span></label></div><p id="state" role="status" aria-live="polite">尚未勾選</p><button type="button" id="replay">重播動畫</button><p class="note">動畫示範，不會更動訂單或商品資料。</p></main><script>
 const input=document.getElementById('elasticCheck'),state=document.getElementById('state');
-input.addEventListener('change',()=>{state.textContent=input.checked?'已勾選確認':'尚未勾選';});
-document.getElementById('replay').addEventListener('click',()=>{input.checked=false;state.textContent='尚未勾選';requestAnimationFrame(()=>requestAnimationFrame(()=>{input.checked=true;state.textContent='已勾選確認';}));});
+input.addEventListener('change',()=>{input.classList.toggle('unchecking',!input.checked);state.textContent=input.checked?'已勾選確認':'尚未勾選';});
+document.querySelector('.symbol').addEventListener('animationend',event=>{if(event.animationName==='elastic-uncheck'&&!input.checked)input.classList.remove('unchecking');});
+document.getElementById('replay').addEventListener('click',()=>{input.classList.remove('unchecking');input.checked=false;state.textContent='尚未勾選';requestAnimationFrame(()=>requestAnimationFrame(()=>{input.checked=true;state.textContent='已勾選確認';}));});
 </script></body></html>
