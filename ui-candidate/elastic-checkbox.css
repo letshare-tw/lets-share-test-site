@@ -36,3 +36,8 @@
 @keyframes lx-check-draw{0%,45%{stroke-dashoffset:32;opacity:0}54%{opacity:1;stroke-dashoffset:32}75%,100%{opacity:1;stroke-dashoffset:0}}
 @keyframes lx-check-erase{0%,12%{opacity:1;stroke-dashoffset:0}35%{opacity:1;stroke-dashoffset:16}50%,100%{opacity:0;stroke-dashoffset:32}}
 @media(prefers-reduced-motion:reduce){.lx-check-control.lx-check-on>.lx-check-symbol,.lx-check-control.lx-check-off>.lx-check-symbol,.lx-check-control.lx-check-on>.lx-check-symbol path,.lx-check-control.lx-check-off>.lx-check-symbol path{animation:none}}
+
+/* CHECK-SHARED-02: balance confirmation text with 32px check marks. */
+label.lx-check-label{display:flex!important;align-items:center!important;gap:10px;font-size:18px!important;line-height:1.6!important;font-weight:600!important}
+label.lx-check-label>.lx-check-control{align-self:center}
+label.lx-check-label>span:not(.lx-check-control){min-width:0;font-size:inherit;line-height:inherit}
