@@ -36,3 +36,8 @@
 .market-gallery-thumbs>button:focus-visible{outline:3px solid #edb843;outline-offset:2px}
 .market-gallery-thumbs>button:disabled{opacity:.45;cursor:default}
 .market-gallery-thumbs .gallery-missing{display:grid;place-items:center;width:100%;aspect-ratio:1/1;max-height:82px;font-size:11px}
+
+/* MARKET-CART-04: compact added confirmation, without a button. */
+.original-market .market-added{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:44px;margin:6px 10px 0;color:#64766a;font-size:13px;font-weight:600}
+.original-market .market-added-check{display:flex;align-items:center;justify-content:center;flex:0 0 30px;width:30px;height:30px;border-radius:50%;background:#ffa726}
+.market-added-check svg{display:block;width:20px;height:20px}
