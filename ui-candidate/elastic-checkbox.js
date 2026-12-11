@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
  const selector='input[type="checkbox"]:not([data-elastic="off"])';
- function decorate(input){if(input.closest('.lx-check-control')||!input.parentNode)return;
+ function decorate(input){for(const label of input.labels||[])label.classList.add('lx-check-label');if(input.closest('.lx-check-control')||!input.parentNode)return;
   const wrapper=document.createElement('span');wrapper.className='lx-check-control';
   const symbol=document.createElement('span');symbol.className='lx-check-symbol';symbol.setAttribute('aria-hidden','true');symbol.innerHTML='<svg viewBox="0 0 24 24" focusable="false"><path d="m5 12 4.5 4.5L19 7"/></svg>';
   input.before(wrapper);wrapper.append(input,symbol);input.classList.add('lx-check-native');
