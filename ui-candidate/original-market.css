@@ -41,3 +41,6 @@
 .original-market .market-added{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:44px;margin:6px 10px 0;color:#64766a;font-size:13px;font-weight:600}
 .original-market .market-added-check{display:flex;align-items:center;justify-content:center;flex:0 0 30px;width:30px;height:30px;border-radius:50%;background:#ffa726}
 .market-added-check svg{display:block;width:20px;height:20px}
+
+/* MARKET-CART-05: double added-state check size. */
+.original-market .market-added-check{flex-basis:60px;width:60px;height:60px}.market-added-check svg{width:40px;height:40px}
