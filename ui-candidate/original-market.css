@@ -49,4 +49,4 @@
 .original-market .market-added{justify-content:flex-end;gap:6px;font-weight:800}.original-market .market-added>span:first-child{font-weight:800}
 
 /* MARKET-CART-07: match product-title ink. */
-.original-market .market-added{color:var(--ink,#202824)}
+.original-market .market-added{color:#000000}
