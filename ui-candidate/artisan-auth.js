@@ -21,7 +21,7 @@
   script.onload=()=>{ready=true;document.body.classList.remove('auth-pending');};
   script.onerror=()=>gate('工作站程式載入失敗，請重新整理。');document.body.append(script);
  }catch(e){gate(copy[e.code]||(e.code==='ARTISAN_BOOT_TIMEOUT'?'登入核對等候逾時，可能是測試服務暫停或網路未連上。請稍後按「重新核對登入」。':'登入或工作站讀取未完成，請按「重新核對登入」重試。'));}finally{loading=false;}}
- function addTools(){const panel=document.createElement('div');panel.className='auth-tools';panel.innerHTML='<span>'+esc(user?.email)+'</span><a href="index.html">會員中心</a><button type="button" id="artisanLogout">登出</button>';main.prepend(panel);}
+ function addTools(){if(typeof page==='undefined'||page!=='user')return;const panel=document.createElement('div');panel.className='auth-tools';panel.innerHTML='<span>'+esc(user?.email)+'</span><a href="index.html">會員中心</a><button type="button" id="artisanLogout">登出</button>';main.prepend(panel);}
  function sync(next){window.LX_ARTISAN_STATE=next;capacity=next.capacity;paused=!next.receiving_open;bags.splice(0,bags.length,...(next.bags||[]));}
  async function update(action,payload){if(busy)return;busy=true;try{const next=await request(action,payload);sync(next);if(dialog.open)closeDialog();render();toast('本人測試設定已儲存。');}catch(e){toast(copy[e.code]||'設定尚未確認儲存，請重新讀取後再試。');}finally{busy=false;}}
  window.LX_ARTISAN_AUTH={addTools,addReceiveTools,receiveBatch,get receivingBusy(){return receivingBusy;},saveCapacity(){const n=Number(document.getElementById('capacityValue').value);if(!Number.isInteger(n)||n<1||n>100){document.getElementById('capacityError').textContent='請輸入 1～100 袋的整數。';return;}update('capacity',{capacity:n});},toggleReceiving(){update('receiving',{open:paused});}};
