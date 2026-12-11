@@ -1,0 +1,38 @@
+
+/* CHECK-SHARED-01: decorate native checkboxes without changing form behavior. */
+.lx-check-control{position:relative;display:inline-block;vertical-align:middle;flex:0 0 32px;width:32px;height:32px;margin:2px 0;isolation:isolate}
+.lx-check-control>input.lx-check-native{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;margin:0!important;padding:0!important;opacity:0!important;z-index:3;cursor:pointer;appearance:auto!important;clip:auto!important;clip-path:none!important;transform:none!important}
+.lx-check-symbol{position:absolute;inset:0;display:grid;place-items:center;box-sizing:border-box;border:2px solid #09923a;border-radius:8px;background:transparent;transform-origin:50% 100%;pointer-events:none}
+.lx-check-symbol svg{display:block;width:22px;height:22px;overflow:visible}
+.lx-check-symbol path{fill:none;stroke:#fff;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:32;stroke-dashoffset:32;opacity:0}
+.lx-check-control>input:checked~.lx-check-symbol{border-radius:50%;background:#ffa726;border-color:#ffa726}
+.lx-check-control>input:checked~.lx-check-symbol path{opacity:1;stroke-dashoffset:0}
+.lx-check-control>input:disabled{cursor:not-allowed}
+.lx-check-control>input:disabled~.lx-check-symbol{opacity:.38}
+.lx-check-control>input:focus-visible~.lx-check-symbol{outline:3px solid #edbd50;outline-offset:4px}
+.lx-check-control:has(>input[hidden]){display:none!important}
+.lx-check-control.lx-check-on>.lx-check-symbol{animation:lx-check-bounce-on 920ms both}
+.lx-check-control.lx-check-on>.lx-check-symbol path{animation:lx-check-draw 920ms both}
+.lx-check-control.lx-check-off>.lx-check-symbol{animation:lx-check-bounce-off 920ms both}
+.lx-check-control.lx-check-off>.lx-check-symbol path{animation:lx-check-erase 920ms both}
+@keyframes lx-check-bounce-on{
+0%{transform:translateY(0) scale(1);border-radius:8px;background:transparent;border-color:#09923a;animation-timing-function:ease-in}
+12%{transform:translateY(2px) scale(1.14,.82);border-radius:9px;background:transparent;border-color:#09923a;animation-timing-function:cubic-bezier(.15,.65,.25,1)}
+35%{transform:translateY(-24px) scale(.86,1.16);border-radius:28%;background:#ffa726;border-color:#ffa726;animation-timing-function:cubic-bezier(.55,0,.85,.4)}
+55%{transform:translateY(1.5px) scale(1.24,.73);border-radius:50%;background:#ffa726;border-color:#ffa726;animation-timing-function:cubic-bezier(.15,.65,.25,1)}
+72%{transform:translateY(-7.5px) scale(.94,1.08);border-radius:50%;animation-timing-function:ease-in}
+84%{transform:translateY(1px) scale(1.1,.9);border-radius:50%;animation-timing-function:ease-out}
+93%{transform:translateY(-1.5px) scale(.98,1.02);border-radius:50%}
+100%{transform:translateY(0) scale(1);border-radius:50%;background:#ffa726;border-color:#ffa726}}
+@keyframes lx-check-bounce-off{
+0%{transform:translateY(0) scale(1);border-radius:50%;background:#ffa726;border-color:#ffa726;animation-timing-function:ease-in}
+12%{transform:translateY(2px) scale(1.14,.82);border-radius:50%;background:#ffa726;border-color:#ffa726;animation-timing-function:cubic-bezier(.15,.65,.25,1)}
+35%{transform:translateY(-24px) scale(.86,1.16);border-radius:32%;background:#ffa726;border-color:#ffa726;animation-timing-function:cubic-bezier(.55,0,.85,.4)}
+55%{transform:translateY(1.5px) scale(1.24,.73);border-radius:9px;background:transparent;border-color:#09923a;animation-timing-function:cubic-bezier(.15,.65,.25,1)}
+72%{transform:translateY(-7.5px) scale(.94,1.08);border-radius:8px;background:transparent;border-color:#09923a;animation-timing-function:ease-in}
+84%{transform:translateY(1px) scale(1.1,.9);border-radius:8px;animation-timing-function:ease-out}
+93%{transform:translateY(-1.5px) scale(.98,1.02);border-radius:8px}
+100%{transform:translateY(0) scale(1);border-radius:8px;background:transparent;border-color:#09923a}}
+@keyframes lx-check-draw{0%,45%{stroke-dashoffset:32;opacity:0}54%{opacity:1;stroke-dashoffset:32}75%,100%{opacity:1;stroke-dashoffset:0}}
+@keyframes lx-check-erase{0%,12%{opacity:1;stroke-dashoffset:0}35%{opacity:1;stroke-dashoffset:16}50%,100%{opacity:0;stroke-dashoffset:32}}
+@media(prefers-reduced-motion:reduce){.lx-check-control.lx-check-on>.lx-check-symbol,.lx-check-control.lx-check-off>.lx-check-symbol,.lx-check-control.lx-check-on>.lx-check-symbol path,.lx-check-control.lx-check-off>.lx-check-symbol path{animation:none}}
