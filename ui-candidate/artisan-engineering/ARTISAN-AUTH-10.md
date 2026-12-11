@@ -1,0 +1,4 @@
+# ARTISAN-AUTH-10 — 2026-12-11
+User reported endless initial login verification. Read-only project lookup confirmed lets-share-test rfwqcrvxyjhtmafnbuyy was INACTIVE. Requested restore of this existing test project only. No production project/schema/policy/OAuth-setting changes.
+Artisan-only startup session read bounded to 15s; read-only workspace status bounded to 20s. Timeout shows explicit service/network message and retry control, without authorizing access, deleting sessions or clearing browser inventory. Late promise resolution cannot continue timed-out boot. Mutation requests unchanged; no retries of writes. Shared auth adapter unchanged.
+Public unauthenticated live page successfully rendered Google login gate before patch; signed-in phone session must be retested by user after project restoration.
