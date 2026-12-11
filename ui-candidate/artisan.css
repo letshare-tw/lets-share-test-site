@@ -64,3 +64,7 @@ body.garment-modal-open{overflow:hidden}dialog.garment-editor{max-width:560px;ba
 .garment-photo-complete{position:absolute;z-index:3;left:0;right:0;top:50%;transform:translateY(-50%);padding:16px 8px;text-align:center;color:#fff;background:rgba(9,146,58,.88);border:3px solid #09923a;font-size:clamp(24px,6vw,34px);font-weight:800;line-height:1.3;letter-spacing:.12em;pointer-events:none}
 .garment-photo-complete[hidden]{display:none}
 .garment-shutter-row .pos-shutter:disabled{background:#bfc5c0;color:#fff;outline-color:#bfc5c0;opacity:1;box-shadow:none;cursor:default}
+
+/* ARTISAN-RULER-20: warm yellow rolling rulers with fixed edge shading. */
+.garment-editor .measure-shell{background:#fff0ad;box-shadow:inset 0 1px 2px rgba(114,88,23,.08)}
+.garment-editor .measure-shell::after{content:'';position:absolute;inset:0;z-index:2;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,rgba(111,79,13,.20) 0,rgba(111,79,13,.07) 10px,transparent 28px,transparent calc(100% - 28px),rgba(111,79,13,.07) calc(100% - 10px),rgba(111,79,13,.20) 100%)}
