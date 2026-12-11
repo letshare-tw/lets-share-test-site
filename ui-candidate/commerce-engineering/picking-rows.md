@@ -1,0 +1,5 @@
+# PICK-ROWS-04
+
+Selected order renders one row per item: thumbnail, name, location, bag, native elastic checkbox. Clicking thumbnail opens native dialog with larger image and same checkbox. Shared per-order Set synchronizes list/dialog without rebuilding active checkbox (preserves animation). Draft checks are not persisted until slide confirmation. Completed items are checked/disabled. Drafts retained in memory when returning to order list and while request errors; page reload does not persist unconfirmed selections.
+
+pick_batch validates every line belongs to selected checkout and requesting artisan before any write. Locks checkout then rows, updates ordered -> picked only; replay does not regress packed/shipped. Empty/duplicate/foreign IDs rejected. Grouped packaging requirements unchanged. No production changes. ROLLBACK SQL tests cover foreign owner, invalid line no partial write, successful batch and retry. UI integration fixture copies current rendering functions, uses static visual-only records and does not call database. Tests verify list/dialog shared selection and completed controls.
