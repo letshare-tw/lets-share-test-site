@@ -1,0 +1,8 @@
+# MARKET-INTEGRATION-02
+Original ui-candidate/index.html remains marketplace. Existing banner, category row, header/search, four-tab navigation, share CTA and sharing form retained. Product placeholders replaced by database product cards. Original cart supports owner-keyed local cart, add/remove, max 10 products, slide-confirm COD checkout, own orders. Member My Orders navigates to cart orders. Search filters database product name/category/condition. Legacy test-market.html redirects to original index; artisan links target original index.
+
+First sync requires original browser and account with completed IndexedDB bag. No sample products seeded. Existing photos/sizes/location preserved. Test fixed price NT$100 and unpaid COD remain; no live logistics, settlement or collection.
+
+Database checkout RPC runs all per-product order operations in one transaction, ordered product locks, repeated original per-product command IDs reused. Any unavailable item rolls back entire checkout. Private schema/RLS/no direct table permissions retained. Tests: atomic multi-item success, rollback on unavailable product, retry idempotency, COD defaults passed in SQL ROLLBACK. original-market-test.cjs verifies cart add, retry command retention, success clear, empty cart block, account cart separation. Source comparisons confirm original banner and share form unchanged. No new security advisor WARNs.
+
+Migration addition: original-cart.sql; SQL tests: original-cart-tests.sql. For full backend see prior COMMERCE-TEST-01 docs. API original orders remain one fulfilment order per garment; cart checkout groups submission atomically. No real photos or products were uploaded on user behalf.
