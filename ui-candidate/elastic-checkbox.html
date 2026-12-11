@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>樂享家｜彈性勾選動畫</title><style>
+:root{font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;color:#233c30;background:#f3f0e8;--green:#09923a;--orange:#ffa726}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:24px}
+main{width:min(100%,440px);padding:32px 24px;background:#fff;border-radius:28px;box-shadow:0 8px 30px #233c300c}
+h1{font-size:24px;margin:0 0 10px}p{font-size:15px;line-height:1.8;color:#758178;margin:0}
+.stage{padding:92px 0 36px;display:flex;justify-content:center}
+.control{position:relative;display:inline-flex;align-items:center;gap:22px;padding:12px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.control input{position:absolute;width:1px;height:1px;padding:0;margin:0;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.symbol-space{position:relative;display:block;width:64px;height:64px;flex:0 0 64px}
+.symbol{position:absolute;inset:0;display:grid;place-items:center;border:3px solid var(--green);border-radius:15px;background:transparent;transform-origin:50% 100%;will-change:transform,border-radius;transition:background-color .2s,border-color .2s,border-radius .2s}
+.symbol svg{width:38px;height:38px;overflow:visible}
+.symbol path{stroke:#fff;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;fill:none;stroke-dasharray:32;stroke-dashoffset:32;opacity:0}
+.control input:focus-visible~.symbol-space{outline:3px solid #eac45c;outline-offset:8px;border-radius:16px}
+.control input:checked~.symbol-space .symbol{background:var(--orange);border-color:var(--orange);border-radius:50%;animation:elastic-check 920ms both}
+.control input:checked~.symbol-space path{animation:draw-check 920ms both}
+.caption{font-size:20px;font-weight:750;color:#233c30}
+.ground{position:absolute;bottom:-7px;left:4px;width:56px;height:7px;border-radius:50%;background:#233c3014;opacity:0}
+.control input:checked~.symbol-space .ground{animation:ground-shadow 920ms both}
+@keyframes elastic-check{
+0%{transform:translateY(0) scale(1,1);border-radius:15px;background:transparent;border-color:var(--green);animation-timing-function:ease-in}
+12%{transform:translateY(4px) scale(1.14,.82);border-radius:18px;background:transparent;border-color:var(--green);animation-timing-function:cubic-bezier(.15,.65,.25,1)}
+35%{transform:translateY(-48px) scale(.86,1.16);border-radius:28%;background:var(--orange);border-color:var(--orange);animation-timing-function:cubic-bezier(.55,0,.85,.4)}
+55%{transform:translateY(3px) scale(1.24,.73);border-radius:50%;background:var(--orange);border-color:var(--orange);animation-timing-function:cubic-bezier(.15,.65,.25,1)}
+72%{transform:translateY(-15px) scale(.94,1.08);border-radius:50%;animation-timing-function:ease-in}
+84%{transform:translateY(2px) scale(1.10,.9);border-radius:50%;animation-timing-function:ease-out}
+93%{transform:translateY(-3px) scale(.98,1.02);border-radius:50%}
+100%{transform:translateY(0) scale(1,1);border-radius:50%;background:var(--orange);border-color:var(--orange)}
+}
+@keyframes draw-check{0%,45%{stroke-dashoffset:32;opacity:0}54%{opacity:1;stroke-dashoffset:32}75%,100%{opacity:1;stroke-dashoffset:0}}
+@keyframes ground-shadow{0%,12%{opacity:.35;transform:scaleX(1)}35%{opacity:.1;transform:scaleX(.55)}55%{opacity:.5;transform:scaleX(1.2)}72%{opacity:.2;transform:scaleX(.8)}84%{opacity:.4;transform:scaleX(1.1)}100%{opacity:0;transform:scaleX(1)}}
+button{display:block;width:100%;margin-top:20px;min-height:48px;padding:12px;border:0;border-radius:12px;font:inherit;font-weight:650;background:#eef3eb;color:#35704b;cursor:pointer}
+.note{font-size:12px;margin-top:20px;color:#909990}
+@media(prefers-reduced-motion:reduce){.symbol{transition:none}.control input:checked~.symbol-space .symbol{animation:none}.control input:checked~.symbol-space path{animation:none;opacity:1;stroke-dashoffset:0}.control input:checked~.symbol-space .ground{animation:none}}
+</style></head><body><main><h1>樂享家・彈性勾選</h1><p>點一下綠色方框，看看彈跳變形的效果。</p><div class="stage"><label class="control"><input id="elasticCheck" type="checkbox" aria-label="勾選確認"><span class="symbol-space" aria-hidden="true"><span class="ground"></span><span class="symbol"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg></span></span><span class="caption">勾選確認</span></label></div><p id="state" role="status" aria-live="polite">尚未勾選</p><button type="button" id="replay">重播動畫</button><p class="note">動畫示範，不會更動訂單或商品資料。</p></main><script>
+const input=document.getElementById('elasticCheck'),state=document.getElementById('state');
+input.addEventListener('change',()=>{state.textContent=input.checked?'已勾選確認':'尚未勾選';});
+document.getElementById('replay').addEventListener('click',()=>{input.checked=false;state.textContent='尚未勾選';requestAnimationFrame(()=>requestAnimationFrame(()=>{input.checked=true;state.textContent='已勾選確認';}));});
+</script></body></html>
