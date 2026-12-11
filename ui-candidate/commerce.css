@@ -3,3 +3,18 @@
 .fulfil-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:18px 0;padding:5px;background:#f1f4ee;border-radius:14px}.fulfil-tabs button{border:0;background:transparent;color:#788477;font:inherit;font-weight:700;padding:13px 8px;border-radius:10px;min-height:48px}.fulfil-tabs button[aria-pressed="true"]{background:#fff;color:#2c8d49;box-shadow:0 2px 8px #233c3010}
 
 .commerce-order-group{margin:18px 0;padding:16px;border:1px solid #e3e9e1;border-radius:16px;background:#fff}.commerce-order-group>h3{font-size:17px;margin:0 0 10px}.commerce-order-group>p{font-size:14px;line-height:1.6;margin:10px 0}.commerce-order-group>.secondary{width:100%;margin-top:16px}.commerce-order-group .commerce-order:last-child{border-bottom:0}
+
+.picking-order-summary{margin:18px 0}.picking-order-summary h3{font-size:18px}.picking-order-summary p{font-size:14px;line-height:1.6}
+.picking-rows{border-top:1px solid #e3e9e1}
+.picking-row{display:grid;grid-template-columns:66px minmax(0,1fr) auto;gap:12px;align-items:center;padding:16px 0;border-bottom:1px solid #e3e9e1}
+.picking-photo-button{display:block;padding:0;border:0;border-radius:8px;background:#f1f2ed;overflow:hidden;cursor:zoom-in}
+.picking-photo-button img{display:block;width:66px;aspect-ratio:3/4;object-fit:contain}
+.picking-row-info h3{font-size:16px;margin:0 0 7px}.picking-row-info p{margin:4px 0;font-size:13px;overflow-wrap:anywhere}.picking-row-info small{font-size:12px;color:#788477}
+label.pick-select-label{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0;cursor:pointer}
+label.pick-select-label.lx-check-label{font-size:14px!important;gap:6px}
+.picking-row label.pick-select-label{min-width:48px}
+.picking-photo-dialog .picking-zoom-photo{display:block;width:100%;max-height:52dvh;aspect-ratio:3/4;object-fit:contain;background:#f1f2ed;border-radius:12px}
+.picking-photo-dialog label.pick-select-label{flex-direction:row;justify-content:center;padding:12px 0}
+.picking-photo-dialog label.pick-select-label.lx-check-label{font-size:18px!important}
+#pickingBatchConfirm{margin:16px 0}#pickingSelectionCount{margin:16px 0;line-height:1.6}
+@media(max-width:360px){.picking-row{grid-template-columns:54px minmax(0,1fr) auto;gap:8px}.picking-photo-button img{width:54px}}
