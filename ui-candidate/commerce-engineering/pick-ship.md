@@ -1,0 +1,5 @@
+# ARTISAN-PICK-SHIP-01
+
+Order fulfilment now has picking and shipping worklists under the existing order shipping tab. Picking sorted by storage location then bag. ordered -> picked -> packed -> shipped. Owner-only and slide confirmation, checked picking / packing confirmation. Existing packed/shipped orders preserved as-is; no backfill or reset. Separate picked_at timestamp. COD remains unpaid, no live carrier label, dispatch, delivery address or collection integration. Existing per-item test order IDs remain the package targets; this change does not merge orders or infer recipient destinations. Expired inventory tab preserved.
+
+Rollback transaction tests: cross-owner pick denied, pack before pick denied, repeat pick idempotent, ship before pack denied, completed order does not regress; COD unpaid. Frontend tests verify picking list storage sort, filtered tabs and correct pick/pack/ship actions. No new commerce security WARNs. Migration adds only a column/check value and replaces private gateway stage branch. Public wrapper, whitelist and received-bag checks preserved.
