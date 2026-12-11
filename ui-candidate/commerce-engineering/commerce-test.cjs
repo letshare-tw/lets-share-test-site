@@ -1,0 +1,12 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const source=fs.readFileSync(__dirname+'/commerce.js','utf8').replace('window.LX_COMMERCE_UI=Object.freeze({shipping});boot();','window.test={syncSaved,identity,orderCard,errorText};');
+let user='owner-A',reads=0,closed=0,uploads=[];
+const original=new Blob(['photo'],{type:'image/jpeg'});
+const own={owner:'owner-A',version:1,bag:'BAG-A',items:[{id:'LOCAL-ITEM-1',name:'既有上衣',category:'上衣',chestCm:48,lengthCm:62,location:'001',condition:'一無一',photos:[{view:'正面',blob:original}]}]};
+const foreign={...own,owner:'owner-B',bag:'PRIVATE-B'};
+const db={close(){closed++;},transaction(){const tx={objectStore(){return {getAll(){const r={result:[own,foreign]};queueMicrotask(()=>tx.oncomplete());return r;}}}};return tx;}};
+const document={getElementById(){return null;},addEventListener(){},createElement(name){assert.equal(name,'canvas');return {getContext:()=>({drawImage(){}}),toDataURL:()=> 'data:image/jpeg;base64,/9j/'};}};
+const window={LX_TEST_AUTH_ADAPTER:{getSession:async()=>({user:{id:user}}),commerceRequest:async(action,payload,id)=>{assert.equal(id,'owner-A');uploads.push({action,payload});return {imported:payload.items.length};}},addEventListener(){}};
+const ctx=vm.createContext({window,document,Blob,indexedDB:{open(){reads++;const q={result:db};queueMicrotask(()=>q.onsuccess());return q;}},createImageBitmap:async()=>({width:1000,height:1300,close(){}}),console,location:{reload(){throw Error('reload unexpected');}}});
+vm.runInContext(source,ctx);
+(async()=>{const result=await window.test.syncSaved(()=>{});assert.equal(result,1);assert.equal(reads,1);assert.equal(closed,1);assert.equal(uploads.length,1);assert.equal(uploads[0].payload.bag,'BAG-A');assert.equal(uploads[0].payload.items[0].location,'001');assert.equal(uploads[0].payload.items[0].photos[0].view,'正面');assert.equal(own.items[0].photos[0].blob,original);assert.equal(uploads[0].payload.items[0].photos[0].data,'data:image/jpeg;base64,/9j/');user='owner-B';await assert.rejects(()=>window.test.identity(),/帳號已變更/);assert.ok(window.test.orderCard({id:'1234567890',photo:'data:image/jpeg;base64,/9j/',name:'<script>',amount:100,status:'ordered'}).includes('&lt;script&gt;'));console.log('PASS: original Blob retained; other-account records excluded; existing sizes and location retained; account-change blocked; HTML escaped');})().catch(e=>{console.error(e);process.exitCode=1;});
