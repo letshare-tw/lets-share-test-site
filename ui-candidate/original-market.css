@@ -44,3 +44,6 @@
 
 /* MARKET-CART-05: double added-state check size. */
 .original-market .market-added-check{flex-basis:60px;width:60px;height:60px}.market-added-check svg{width:40px;height:40px}
+
+/* MARKET-CART-06: keep added text close to the confirmation mark. */
+.original-market .market-added{justify-content:flex-end;gap:6px;font-weight:800}.original-market .market-added>span:first-child{font-weight:800}
