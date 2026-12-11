@@ -1,0 +1,2 @@
+# ARTISAN-CAMERA-13
+Unsaved garment draft uses one photo per slot: front, back, defect. A successful capture replaces only its corresponding slot; fixed thumbnail order front/back/defect. Old object URLs released after replacement; unrelated current slot URLs preserved. Capture failure or editor cancellation keeps prior draft intact. Existing auto-advance preserved. Previously saved inventory untouched. No production/DB changes.
