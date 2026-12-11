@@ -1,0 +1,7 @@
+# ARTISAN-SKU-01
+
+Permanent product_code reserved when garment editor opens, keyed by authenticated artisan + stable LOCAL-ITEM UUID. Global database identity generates LS- plus at least 8 decimal digits; unique, immutable, never reused; abandoned reservations and retry conflicts may leave sequence gaps. No photos uploaded during reservation. Camera still auto-opens; save slider waits for code; failure retains draft/photos and retry button reuses same source ID. Saved local item carries productCode and original source ID. Completed IndexedDB records preserve code for future tags.
+
+Registry private/RLS/no direct grants. Existing require_user/registered whitelist and enabled workspace checked. Before insert product trigger always takes canonical registry code, ignores supplied code. Existing 4 synced products backfilled, no order state changes. Existing browser records missing code obtain same server code on restoration/stock visit and persist via IndexedDB put, no original Blob changes. Product inventory, order lines, picking row and enlarged picking image show code. Print/QR label layout and scan validation are future work, not enabled by this change.
+
+Tests: same source retry returns same code; distinct source yields unique code; import preserves reservation and overrides supplied code; anonymous RPC/table registry reads denied. Node draft reuse and save source ID/code verified. No new commerce security WARN. SQL fixtures ROLLBACK, sequence gaps accepted. Test-only project and repo; production untouched.
