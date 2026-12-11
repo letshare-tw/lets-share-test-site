@@ -24,3 +24,15 @@
 :is(.commerce-confirm,#originalCheckout) .arrival-swipe{border:0}
 :is(.commerce-confirm,#originalCheckout) .arrival-swipe-handle{left:0;top:0;width:72px;height:72px;min-height:72px;border:0;border-radius:16px;box-shadow:none}
 :is(.commerce-confirm,#originalCheckout) .arrival-swipe-handle img{border-radius:0;transform:none;mix-blend-mode:normal;object-fit:contain;max-height:none}
+/* MARKET-GALLERY-03: one full-width image and three fixed thumbnails. */
+.commerce-confirm .market-gallery{width:100%}
+.commerce-confirm .market-gallery-main{margin:0}
+.market-gallery-main>img{display:block;width:100%;aspect-ratio:3/4;max-height:46dvh;object-fit:contain;background:#f1f2ef;border-radius:12px}
+.market-gallery-main>figcaption{text-align:center;font-size:14px;color:#617369;margin:7px 0 12px}
+.market-gallery-thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.market-gallery-thumbs>button{display:flex;flex-direction:column;gap:5px;align-items:center;min-width:0;padding:5px;border:2px solid transparent;border-radius:10px;background:#f1f2ef;color:#63766a;font:inherit;font-size:13px;cursor:pointer}
+.market-gallery-thumbs>button>img{display:block;width:100%;aspect-ratio:1/1;max-height:82px;object-fit:contain;border-radius:5px}
+.market-gallery-thumbs>button[aria-pressed="true"]{border-color:#078b50;background:#e7f3ea;color:#056e40;font-weight:700}
+.market-gallery-thumbs>button:focus-visible{outline:3px solid #edb843;outline-offset:2px}
+.market-gallery-thumbs>button:disabled{opacity:.45;cursor:default}
+.market-gallery-thumbs .gallery-missing{display:grid;place-items:center;width:100%;aspect-ratio:1/1;max-height:82px;font-size:11px}
