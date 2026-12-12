@@ -1,0 +1,24 @@
+begin;
+create temporary table hq_test_context as select id from auth.users where lower(email)='sys@yougo.com.tw';
+select set_config('request.jwt.claim.sub',(select id::text from hq_test_context),true);
+set local role authenticated;
+select jsonb_array_length(public.lx_hq_test_gateway('list','{}')->'products') as authorized_product_count;
+reset role;
+do $$declare pid uuid;cmd uuid:=gen_random_uuid();before_orders jsonb;response jsonb;begin
+ select jsonb_agg(to_jsonb(o) order by o.id) into before_orders from lx_commerce_private.orders o;
+ select id into pid from lx_commerce_private.products where state='pending_review' order by created_at limit 1;
+ begin perform public.lx_hq_test_gateway('approve',jsonb_build_object('product_id',pid,'command_id',cmd,'price',55,'confirmed',true));raise exception 'TEST_FAIL_INVALID_PRICE';exception when others then if sqlerrm<>'HQ_INVALID_PRICE' then raise;end if;end;
+ response:=public.lx_hq_test_gateway('approve',jsonb_build_object('product_id',pid,'command_id',cmd,'price',200,'confirmed',true));
+ perform public.lx_hq_test_gateway('approve',jsonb_build_object('product_id',pid,'command_id',cmd,'price',200,'confirmed',true));
+ if (select count(*) from lx_commerce_private.product_reviews where product_id=pid)<>1 then raise exception 'TEST_FAIL_DUPLICATE';end if;
+ if (select price from lx_commerce_private.products where id=pid)<>200 then raise exception 'TEST_FAIL_PRICE';end if;
+ if not exists(select 1 from jsonb_array_elements(lx_commerce_private.gateway('market','{}')->'products') p where p->>'id'=pid::text) then raise exception 'TEST_FAIL_MARKET';end if;
+ if before_orders is distinct from (select jsonb_agg(to_jsonb(o) order by o.id) from lx_commerce_private.orders o) then raise exception 'TEST_FAIL_ORDER_MUTATION';end if;
+ begin perform public.lx_hq_test_gateway('reject',jsonb_build_object('product_id',pid,'command_id',gen_random_uuid(),'confirmed',true));raise exception 'TEST_FAIL_STALE';exception when others then if sqlerrm<>'HQ_ALREADY_REVIEWED' then raise;end if;end;
+ perform set_config('request.jwt.claim.sub',(select id::text from auth.users where id<>(select id from hq_test_context) limit 1),true);
+ begin perform public.lx_hq_test_gateway('list','{}');raise exception 'TEST_FAIL_UNAUTHORIZED';exception when others then if sqlerrm<>'HQ_FORBIDDEN' then raise;end if;end;
+ perform set_config('request.jwt.claim.sub','',true);
+ begin perform public.lx_hq_test_gateway('list','{}');raise exception 'TEST_FAIL_ANON';exception when others then if sqlerrm<>'HQ_LOGIN_REQUIRED' then raise;end if;end;
+end;$$;
+rollback;
+select 'PASS authorized list, invalid price, approve, idempotency, market visibility, unchanged orders, stale review, unauthorized, anonymous; all test writes rolled back' as result;
