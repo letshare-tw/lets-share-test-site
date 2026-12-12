@@ -59,3 +59,12 @@
 
 /* MARKET-CART-11: end the gray shape behind the orange circle. */
 .original-market .market-added-button>.market-add{width:calc(100% - 30px);padding-right:30px;background:#e6e6e6;color:#808080;-webkit-text-fill-color:#808080}
+
+/* MARKET-CART-ELASTIC-12: animate only newly confirmed additions. */
+.original-market .cart-added-enter{animation:cart-added-settle 760ms both;transform-origin:center}
+.original-market .cart-added-enter>.market-add{animation:cart-added-label 760ms both}
+.original-market .cart-added-enter>.market-added-check{animation:cart-added-pop 900ms both;transform-origin:50% 90%}
+@keyframes cart-added-settle{0%{transform:scale(.95,.84)}28%{transform:scale(1.035,1.08)}48%{transform:scale(.985,.96)}72%{transform:scale(1.008,1.02)}100%{transform:scale(1)}}
+@keyframes cart-added-label{0%{background:#09923a;color:#fff;-webkit-text-fill-color:#fff;opacity:.4}38%{opacity:1}100%{background:#e6e6e6;color:#808080;-webkit-text-fill-color:#808080}}
+@keyframes cart-added-pop{0%{opacity:0;transform:translateY(6px) scale(.25,.18);border-radius:10px}24%{opacity:1;transform:translateY(-17px) scale(.79,1.15);border-radius:28%}47%{transform:translateY(1px) scale(1.16,.79);border-radius:50%}65%{transform:translateY(-6px) scale(.94,1.06)}82%{transform:translateY(0) scale(1.035,.97)}100%{opacity:1;transform:translateY(0) scale(1);border-radius:50%}}
+@media(prefers-reduced-motion:reduce){.original-market .cart-added-enter,.original-market .cart-added-enter>.market-add,.original-market .cart-added-enter>.market-added-check{animation:none}}
