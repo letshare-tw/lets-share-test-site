@@ -138,7 +138,20 @@
     entry.check.closest('.lx-check-control')?.classList.add('lx-check-on');
     done++;update();form.reset();
     status.textContent=done===entries.size?'本次商品已全部核對'+action+'。':'已確認'+action+'：'+entry.item.name;
-    if(done===entries.size){stop();form.querySelector('button').disabled=true;}
+    if(done===entries.size){
+     stop();
+     form.querySelector('button').disabled=true;
+     if(delivery){
+      dialog.setAttribute('aria-label','已交付完成');
+      dialog.style.background='#127739';
+      dialog.style.color='#fff';
+      dialog.style.textAlign='center';
+      dialog.innerHTML='<h2 style="color:white">已交付完成</h2><button type="button" class="primary" style="background:white;color:#125c30">確認</button>';
+      const confirm=dialog.querySelector('button');
+      confirm.onclick=()=>dialog.close('delivered');
+      confirm.focus();
+     }
+    }
    }catch{status.textContent='尚未確認'+action+'，請重新讀取訂單後核對。';}
    finally{busy=false;}
   }
@@ -172,7 +185,7 @@
     }
    }catch{stop();if(live()&&done<entries.size)status.textContent='相機掃碼暫時無法使用，請輸入標籤品號核對。';}
   }
-  camera();await completion;
+  camera();await completion;return dialog.returnValue==='delivered';
  }
  async function renderReturnDeliveries(){
   const panel=document.createElement('section');
@@ -205,8 +218,9 @@
      button.onclick=async()=>{
       if(!current())return;
       button.disabled=true;
-      try{await openItemScanner({items:pending},fields=>auth.hubRequest('rider_deliver',{rider,...fields},account),current,true);
-       if(current())await refreshQueue();}
+      try{const confirmed=await openItemScanner({items:pending},fields=>auth.hubRequest('rider_deliver',{rider,...fields},account),current,true);
+       if(current())await refreshQueue();
+       if(confirmed&&current())panel.scrollIntoView({block:'start'});}
       catch{if(current()){toast('請重新讀取並確認交付狀態。');button.disabled=false;}}
      };
     }
