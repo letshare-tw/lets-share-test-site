@@ -9,6 +9,17 @@
 .row .info{font-size:15px}.row .info b{font-size:17px}.row>.primary{font-size:15px;padding:12px}
 @media(max-width:360px){.row{gap:8px}.row>.review-thumb{width:46px;flex-basis:46px}.row>.review-thumb img{width:46px!important;height:62px}.row .info{font-size:13px}.row .info b{font-size:15px}.row>.primary{font-size:13px;padding:11px 8px}}
 .bottom{gap:clamp(10px,4vw,40px)}.bottom button{font-size:15px;padding:6px 2px}.commerce-confirm .arrival-swipe-handle{padding:0;overflow:hidden}.commerce-confirm .arrival-swipe-handle img{display:block;border-radius:inherit}.commerce-confirm .input{width:100%}main{min-width:0}#hqUnifiedShipping{min-width:0}
+/* Headquarters pricing and dashboard alignment */
+.stats > .card { text-align: center; }
+#price { color: #bc292d; }
+.rulerBox { background: #ffe4e1; }
+.rulerBox::after { box-shadow: inset 18px 0 20px -16px #a43a4970, inset -18px 0 20px -16px #a43a4970; }
+.rulerBox .tick { color: #9e2429; }
+.rulerBox .tick::before { border-left-color: #b84349; }
+.rulerBox .pointer { border-left-color: #bc292d; }
+.rulerBox .pointer::before { border-top-color: #bc292d; }
+#reject { display: block; margin-inline-start: auto; background: #bc292d; color: #fff; }
+#reject:disabled { opacity: .55; cursor: default; }
 </style><header><img src="rider-logo.png" alt="樂享家"><b>樂享家</b><span>總部管理</span></header><div class="notice">總部測試端・核價後上架測試商城・貨到付款</div><main id="main"></main><nav class="bottom"><button id="homeNav" class="active">▦ 工作台</button><button id="productsNav">♧ 核價</button><button id="shippingNav">▣ 收件寄件</button><button id="reset">重新讀取</button></nav><dialog id="zoom"><button class="secondary" id="closeZoom">關閉</button><h2 id="zoomTitle"></h2><div id="zoomImage"></div></dialog><p id="toast" role="status"></p><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script><script src="test-auth-adapter.js?v=HUB-02"></script><script src="rider-arrival-swipe.js"></script><script src="hub-flow.js?v=HUB-02"></script><script>
 'use strict';
 let hqSection=location.hash==='#shipping'?'shipping':'pricing';let items=[],results={},active=null,tab='pending',view=0,price=200,swipe=null,timer,owner=null,saving=false,command=null,loadGeneration=0;const auth=window.LX_TEST_AUTH_ADAPTER;
