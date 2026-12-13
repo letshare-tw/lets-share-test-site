@@ -25,7 +25,18 @@
 .quick > button.secondary { box-sizing: border-box; width: 100%; min-width: 0; margin: 0; padding-inline: 4px; background: #fff4f3; color: #9e2429; border: 2px solid transparent; }
 .quick > button.secondary[aria-pressed="true"] { border-color: #bc292d; outline: none; }
 .quick > button.secondary:focus-visible { outline: 2px solid #bc292d; outline-offset: -5px; }
-</style><header><img src="rider-logo.png" alt="樂享家"><b>樂享家</b><span>總部管理</span></header><div class="notice">總部測試端・核價後上架測試商城・貨到付款</div><main id="main"></main><nav class="bottom"><button id="homeNav" class="active">▦ 工作台</button><button id="productsNav">♧ 核價</button><button id="shippingNav">▣ 收件寄件</button><button id="reset">重新讀取</button></nav><dialog id="zoom"><button class="secondary" id="closeZoom">關閉</button><h2 id="zoomTitle"></h2><div id="zoomImage"></div></dialog><p id="toast" role="status"></p><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script><script src="test-auth-adapter.js?v=HUB-02"></script><script src="rider-arrival-swipe.js"></script><script src="hub-flow.js?v=HUB-02"></script><script>
+.pickup-scanner{box-sizing:border-box;width:min(94vw,30rem);max-height:90dvh;overflow:auto;border:0;border-radius:20px;padding:20px;color:#24382c}
+.pickup-scanner::backdrop{background:#16291fc2}
+.pickup-scanner h2,.pickup-scanner h3{margin:8px 0}
+.pickup-scanner video{display:block;width:100%;height:clamp(125px,25dvh,230px);object-fit:cover;background:#223428;border-radius:12px}
+.pickup-scanner form{display:flex;align-items:end;gap:8px;margin-top:12px}
+.pickup-scanner label{flex:1;min-width:0}
+.pickup-scanner form input{display:block;width:100%;box-sizing:border-box;font-size:16px;padding:10px;border:1px solid #adb9af;border-radius:8px}
+.pickup-scanner form button{width:auto}
+.pickup-scanner ul{padding:0;margin:0}
+.pickup-scanner li{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #e2e8e3;padding:12px 0}
+.pickup-scanner small{display:block;margin-top:4px}.pickup-scanner .lx-check-control{pointer-events:none}
+.pickup-scanner .lx-check-control>input:disabled~.lx-check-symbol{opacity:1}</style><header><img src="rider-logo.png" alt="樂享家"><b>樂享家</b><span>總部管理</span></header><div class="notice">總部測試端・核價後上架測試商城・貨到付款</div><main id="main"></main><nav class="bottom"><button id="homeNav" class="active">▦ 工作台</button><button id="productsNav">♧ 核價</button><button id="shippingNav">▣ 收件寄件</button><button id="reset">重新讀取</button></nav><dialog id="zoom"><button class="secondary" id="closeZoom">關閉</button><h2 id="zoomTitle"></h2><div id="zoomImage"></div></dialog><p id="toast" role="status"></p><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script><script src="test-auth-adapter.js?v=HUB-02"></script><script src="rider-arrival-swipe.js"></script><script src="item-scan.js?v=1"></script><script src="hub-flow.js?v=receive-list"></script><script>
 'use strict';
 let hqSection=location.hash==='#shipping'?'shipping':'pricing';let items=[],results={},active=null,tab='pending',view=0,price=200,swipe=null,timer,owner=null,saving=false,command=null,loadGeneration=0;const auth=window.LX_TEST_AUTH_ADAPTER;
 const main=document.getElementById('main'),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
