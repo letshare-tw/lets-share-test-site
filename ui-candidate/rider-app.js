@@ -189,14 +189,16 @@
      const row=document.createElement('article');
      row.innerHTML='<h3>'+esc(item.name)+'</h3><p>訂單 '+esc(item.order_id.slice(-8).toUpperCase())+' ・ '+esc(item.code)+'</p><p>'+(item.delivered?'已送達・待總部簽收':'配送中・目的地：營運總部')+'</p>';
      panel.append(row);
-     if(item.delivered)continue;
+    }
+    const pending=items.filter(item=>!item.delivered);
+    if(pending.length){
      const button=document.createElement('button');
-     button.type='button';button.className='primary';button.textContent='開啟相機掃碼交付';
-     row.append(button);
+     button.type='button';button.className='primary';button.textContent='開啟相機掃碼交付（'+pending.length+' 件）';
+     panel.append(button);
      button.onclick=async()=>{
       if(!current())return;
       button.disabled=true;
-      try{await openItemScanner({items:[item]},fields=>auth.hubRequest('rider_deliver',{rider,...fields},account),current,true);
+      try{await openItemScanner({items:pending},fields=>auth.hubRequest('rider_deliver',{rider,...fields},account),current,true);
        if(current())await refreshQueue();}
       catch{if(current()){toast('請重新讀取並確認交付狀態。');button.disabled=false;}}
      };
