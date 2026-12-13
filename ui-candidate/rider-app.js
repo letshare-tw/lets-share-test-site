@@ -102,6 +102,69 @@
   $('main').innerHTML='<button class="textbtn compact-settings" data-act="compact-settings">測試設定</button><div class="row"><h1>本趟取送任務</h1>'+(active().length<3?'<button type="button" class="textbtn" data-tab="available">繼續挑選任務 →</button>':'')+'</div><section class="card"><div class="row"><b>已完成 '+done+'／'+items.length+' 項</b><span class="pill">待完成 '+(items.length-done)+' 項</span></div>'+stopList(items)+'</section>'+(extra.length?'<section class="card"><h2>下一趟已選任務</h2><p>'+extra.map(t=>esc(t.bag_code)).join('、')+' · '+esc(quantitySummary(extra))+'</p><p class="muted">本趟交付後，再確認下一趟出發。</p></section>':'');
   $('action').innerHTML='<button type="button" class="primary" data-tab="ride">前往目前站點 →</button>';
  }
+ async function openPickupScanner(task,save,isCurrent){
+  const dialog=document.createElement('dialog');
+  dialog.className='pickup-scanner';
+  dialog.setAttribute('aria-label','職人取貨掃碼');
+  dialog.innerHTML='<div class="row"><h2>掃碼取件</h2><button type="button" class="textbtn" data-close>關閉</button></div><video muted autoplay playsinline></video><form><label>商品品號<input name="code" placeholder="輸入實物標籤品號" autocomplete="off"></label><button class="primary">核對</button></form><p role="status">正在開啟相機…</p><h3></h3><ul></ul>';
+  document.body.append(dialog);
+  const video=dialog.querySelector('video'),form=dialog.querySelector('form'),status=dialog.querySelector('[role=status]');
+  const entries=new Map();
+  let stream,busy=false,closed=false,done=0;
+  function stop(){stream?.getTracks().forEach(track=>track.stop());video.srcObject=null;}
+  function update(){dialog.querySelector('h3').textContent='已核對 '+done+'／'+entries.size+' 件';}
+  for(const item of task.items){
+   const row=document.createElement('li');
+   row.innerHTML='<div><b>'+esc(item.name)+'</b><small>'+esc(item.code)+' ・ 袋號 '+esc(item.bag)+'</small></div><input type="checkbox" disabled>';
+   const check=row.querySelector('input');check.setAttribute('aria-label',item.name+'取件狀態');
+   dialog.querySelector('ul').append(row);
+   entries.set(item.code,{item,check});
+  }
+  window.LX_ELASTIC_CHECKBOX?.upgrade(dialog);
+  update();
+  const live=()=>dialog.open&&!closed&&isCurrent();
+  async function verify(raw){
+   const code=raw.trim().toUpperCase(),entry=entries.get(code);
+   if(!live()||busy)return;
+   if(!entry||entry.check.checked){status.textContent=entry?'這件商品已核對。':'品號不在本次待取清單，請核對標籤。';return;}
+   busy=true;
+   try{
+    await save({line_id:entry.item.id,code});
+    if(!live())return;
+    entry.check.checked=true;
+    entry.check.closest('.lx-check-control')?.classList.add('lx-check-on');
+    done++;update();form.reset();
+    status.textContent=done===entries.size?'本次商品已全部核對取件。':'已確認取件：'+entry.item.name;
+    if(done===entries.size){stop();form.querySelector('button').disabled=true;}
+   }catch{status.textContent='尚未確認取件，請重新讀取訂單後核對。';}
+   finally{busy=false;}
+  }
+  form.onsubmit=e=>{e.preventDefault();verify(form.elements.code.value);};
+  dialog.querySelector('[data-close]').onclick=()=>dialog.close();
+  const completion=new Promise(resolve=>dialog.addEventListener('close',()=>{closed=true;stop();clearInterval(guard);dialog.remove();resolve();},{once:true}));
+  dialog.showModal();
+  const guard=setInterval(()=>{if(!isCurrent()||document.hidden)dialog.close();},250);
+  async function camera(){
+   try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+    if(!live()||done===entries.size){stop();return;}
+    video.srcObject=stream;await video.play();
+    if(!window.BarcodeDetector)throw Error();
+    const formats=(await BarcodeDetector.getSupportedFormats()).filter(x=>['qr_code','code_128','code_39'].includes(x));
+    if(!formats.length)throw Error();
+    const detector=new BarcodeDetector({formats});
+    status.textContent='請將商品標籤對準鏡頭。';
+    let last='';
+    while(live()&&done<entries.size){
+     const hits=await detector.detect(video);
+     const code=hits[0]?.rawValue||'';
+     if(!busy){if(code&&code!==last)await verify(code);last=code;}
+     await new Promise(resolve=>setTimeout(resolve,220));
+    }
+   }catch{stop();if(live()&&done<entries.size)status.textContent='相機掃碼暫時無法使用，請輸入標籤品號核對。';}
+  }
+  camera();await completion;
+ }
  async function renderCollections(){
   const panel=document.createElement('section');
   panel.className='card';
@@ -123,17 +186,10 @@
      group.innerHTML='<h3>訂單 '+esc(task.order_id.slice(-8).toUpperCase())+'</h3>';
      panel.append(group);
      const fields={order_id:task.order_id,artisan:task.artisan};
-     for(const item of task.items){
-      const row=document.createElement('p');
-      row.textContent=item.name+' ・ '+item.code+' ・ 袋號 '+item.bag;
-      group.append(row);
-      if(task.mine){
-       const input=document.createElement('input');
-       input.placeholder='輸入實物標籤品號';input.setAttribute('aria-label',input.placeholder);
-       group.append(input);
-       addButton(group,'核對品號並確認取件',()=>request('rider_pickup',{...fields,line_id:item.id,code:input.value.trim()}));
-      }
-     }
+     const count=document.createElement('p');
+     count.textContent='待取 '+task.items.length+' 件';
+     group.append(count);
+     if(task.mine)addButton(group,'開啟相機掃碼取件',()=>openPickupScanner(task,codeItem=>request('rider_pickup',{...fields,...codeItem}),()=>panel.isConnected&&owner===account&&actor===context.rider));
      if(!task.mine)addButton(group,'認領這趟取件',()=>request('rider_claim',fields));
     }
    }catch{panel.innerHTML=heading+'<p>請確認騎手資格後重新讀取。</p>';}
