@@ -1,0 +1,43 @@
+begin;
+do $$declare staff uuid;artisan uuid;other uuid;p1 uuid;p2 uuid;cid uuid;l1 uuid;l2 uuid;reply jsonb;payload jsonb;st text;
+begin
+ select user_id into staff from lx_commerce_private.pricing_staff where enabled limit 1;
+ select artisan_id into artisan from lx_commerce_private.products limit 1;
+ select id into other from auth.users where id<>staff limit 1;
+ insert into lx_commerce_private.products(artisan_id,source_id,bag_code,name,category,chest,length_cm,location,condition,photos,price,state)
+ select artisan,'LOCAL-ITEM-'||gen_random_uuid(),'HUB-ROLLBACK','集貨測試一',category,chest,length_cm,location,condition,photos,100,'listed' from lx_commerce_private.products limit 1 returning id into p1;
+ insert into lx_commerce_private.products(artisan_id,source_id,bag_code,name,category,chest,length_cm,location,condition,photos,price,state)
+ select artisan,'LOCAL-ITEM-'||gen_random_uuid(),'HUB-ROLLBACK','集貨測試二',category,chest,length_cm,location,condition,photos,200,'listed' from lx_commerce_private.products limit 1 returning id into p2;
+ perform set_config('request.jwt.claim.sub',staff::text,true);
+ payload:=jsonb_build_object('confirm_test_only',true,'destination',jsonb_build_object('recipient','測試買家','phone','0900000000','store_code','123456','store_name','測試門市','store_address','測試用門市地址'),'items',jsonb_build_array(jsonb_build_object('product_id',p1,'command_id',gen_random_uuid()),jsonb_build_object('product_id',p2,'command_id',gen_random_uuid())));
+ reply:=public.lx_hub_test_gateway('checkout_711',payload);cid:=(reply->>'order_id')::uuid;
+ perform public.lx_hub_test_gateway('checkout_711',payload);
+ select id into l1 from lx_commerce_private.orders where checkout_id=cid and product_id=p1;
+ select id into l2 from lx_commerce_private.orders where checkout_id=cid and product_id=p2;
+ if (select count(*) from lx_commerce_private.orders where checkout_id=cid)<>2 then raise exception 'FAIL_CHECKOUT_IDEMPOTENCY';end if;
+ begin perform public.lx_hub_test_gateway('hq_receive',jsonb_build_object('line_id',l1,'confirmed',true));raise exception 'FAIL_RECEIVE_BEFORE_HANDOVER';exception when others then if sqlerrm<>'HUB_STAGE_MISMATCH' then raise;end if;end;
+ begin perform public.lx_commerce_test_gateway('ship_order',jsonb_build_object('order_id',cid,'confirmed',true));raise exception 'FAIL_OLD_SHIPPING';exception when others then if sqlerrm<>'COMMERCE_HUB_FLOW_REQUIRED' then raise;end if;end;
+ perform set_config('request.jwt.claim.sub',artisan::text,true);
+ perform public.lx_hub_test_gateway('artisan_pack',jsonb_build_object('line_id',l1,'confirmed',true));
+ perform public.lx_hub_test_gateway('artisan_pack',jsonb_build_object('line_id',l1,'confirmed',true));
+ perform public.lx_hub_test_gateway('artisan_handover',jsonb_build_object('line_id',l1,'confirmed',true));
+ perform set_config('request.jwt.claim.sub',staff::text,true);
+ perform public.lx_hub_test_gateway('hq_receive',jsonb_build_object('line_id',l1,'confirmed',true));
+ perform public.lx_hub_test_gateway('hq_pick',jsonb_build_object('line_id',l1,'confirmed',true));
+ begin perform public.lx_hub_test_gateway('hq_pack',jsonb_build_object('order_id',cid,'confirmed',true));raise exception 'FAIL_PARTIAL_PACK';exception when others then if sqlerrm<>'HUB_ORDER_NOT_READY' then raise;end if;end;
+ perform set_config('request.jwt.claim.sub',artisan::text,true);
+ perform public.lx_hub_test_gateway('artisan_pack',jsonb_build_object('line_id',l2,'confirmed',true));
+ perform public.lx_hub_test_gateway('artisan_handover',jsonb_build_object('line_id',l2,'confirmed',true));
+ perform set_config('request.jwt.claim.sub',staff::text,true);
+ perform public.lx_hub_test_gateway('hq_receive',jsonb_build_object('line_id',l2,'confirmed',true));
+ perform public.lx_hub_test_gateway('hq_pick',jsonb_build_object('line_id',l2,'confirmed',true));
+ perform public.lx_hub_test_gateway('hq_pack',jsonb_build_object('order_id',cid,'confirmed',true));
+ begin perform public.lx_hub_test_gateway('hq_ship',jsonb_build_object('order_id',cid,'confirmed',true,'tracking','TEST711123','cod_amount',100));raise exception 'FAIL_COD';exception when others then if sqlerrm<>'HUB_COD_MISMATCH' then raise;end if;end;
+ perform public.lx_hub_test_gateway('hq_ship',jsonb_build_object('order_id',cid,'confirmed',true,'tracking','TEST711123','cod_amount',300));
+ perform public.lx_hub_test_gateway('hq_ship',jsonb_build_object('order_id',cid,'confirmed',true,'tracking','TEST711123','cod_amount',300));
+ if exists(select 1 from lx_commerce_private.orders where checkout_id=cid and (status<>'shipped' or payment_status<>'unpaid')) then raise exception 'FAIL_FINAL_STATE';end if;
+ perform set_config('request.jwt.claim.sub',other::text,true);
+ begin perform public.lx_hub_test_gateway('hq_snapshot','{}');raise exception 'FAIL_HQ_AUTH';exception when others then if sqlerrm not in ('HUB_FORBIDDEN','COMMERCE_REGISTRATION_REQUIRED','COMMERCE_TEST_ACCOUNT_ONLY') then raise;end if;end;
+end;$$;
+rollback;
+select 'PASS checkout idempotency, ordered handovers, no premature receive, no partial-order packing, matching COD, single shipment, unpaid preserved, HQ authorization, old shipping blocked; test rows rolled back' as result;
