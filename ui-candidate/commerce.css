@@ -18,3 +18,11 @@ label.pick-select-label.lx-check-label{font-size:14px!important;gap:6px}
 .picking-photo-dialog label.pick-select-label.lx-check-label{font-size:18px!important}
 #pickingBatchConfirm{margin:16px 0}#pickingSelectionCount{margin:16px 0;line-height:1.6}
 @media(max-width:360px){.picking-row{grid-template-columns:54px minmax(0,1fr) auto;gap:8px}.picking-photo-button img{width:54px}}
+
+/* HUB-02: the photo button occupies the thumbnail column, never the whole row. */
+.commerce-order{min-width:0;max-width:100%}
+.commerce-order>button.hub-photo-button{grid-column:1;grid-row:1;width:76px;min-width:0;max-width:76px;height:101px;min-height:0;padding:0;border:0;border-radius:8px;overflow:hidden;background:#f6f5f0;cursor:zoom-in}
+.commerce-order>button.hub-photo-button>img{display:block;width:100%;height:100%;max-width:100%;object-fit:contain}
+.commerce-order>button.hub-photo-button+div{grid-column:2;grid-row:1;min-width:0;overflow-wrap:anywhere}
+.fulfil-tabs:has([data-hub-tab]){grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:360px){.commerce-order{grid-template-columns:60px minmax(0,1fr);gap:10px}.commerce-order>button.hub-photo-button{width:60px;max-width:60px;height:80px}.fulfil-tabs button{font-size:13px;padding:12px 4px}}
