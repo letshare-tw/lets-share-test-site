@@ -68,7 +68,7 @@
  function render(){avatarControl?.destroy();avatarControl=null;document.body.classList.remove('pickup-mode','trip-overview-mode');departureControl?.destroy();departureControl=null;restoreTrip();nav();$('action').replaceChildren();
   if(!data?.workspace_id){$('main').innerHTML='<h1>開始騎手測試</h1><div class="card"><p>建立本人隔離工作區後，先完成模擬資格與車輛審核。這不授予正式工作權限。</p><button class="primary" data-act="init">建立本人模擬工作區</button></div>';return;}
   if(!currentId||!data.tasks.some(t=>t.id===currentId))currentId=active()[0]?.id||data.tasks[0]?.id||null;
-  if(tab==='tasks'||tab==='available')renderTasks(tab==='available');else if(tab==='ride')renderRide();else if(tab==='money')renderMoney();else renderProfile();lock();proofControl?.refresh();cameraControl?.refresh();
+  if(tab==='tasks'||tab==='available')renderTasks(tab==='available');else if(tab==='ride')renderRide();else if(tab==='money')renderMoney();else renderProfile();if(['tasks','available','ride'].includes(tab))renderCollections();lock();proofControl?.refresh();cameraControl?.refresh();
   avatarControl=window.LX_RIDER_AVATAR?.mount({host:$('riderSelfie'),header:$('avatar'),getContext:()=>owner&&data?.workspace_id?{owner,workspace:data.workspace_id,actor,epoch}:null});
  }
 
@@ -102,6 +102,55 @@
   $('main').innerHTML='<button class="textbtn compact-settings" data-act="compact-settings">測試設定</button><div class="row"><h1>本趟取送任務</h1>'+(active().length<3?'<button type="button" class="textbtn" data-tab="available">繼續挑選任務 →</button>':'')+'</div><section class="card"><div class="row"><b>已完成 '+done+'／'+items.length+' 項</b><span class="pill">待完成 '+(items.length-done)+' 項</span></div>'+stopList(items)+'</section>'+(extra.length?'<section class="card"><h2>下一趟已選任務</h2><p>'+extra.map(t=>esc(t.bag_code)).join('、')+' · '+esc(quantitySummary(extra))+'</p><p class="muted">本趟交付後，再確認下一趟出發。</p></section>':'');
   $('action').innerHTML='<button type="button" class="primary" data-tab="ride">前往目前站點 →</button>';
  }
+ async function renderCollections(){
+  const panel=document.createElement('section');
+  panel.className='card';
+  $('main').append(panel);
+  const vehicle=defaultVehicle();
+  const context={rider:actor,vehicle:vehicle?.id};
+  const account=owner;
+  const request=(action,fields={})=>auth.hubRequest(action,{...context,...fields},account);
+  const heading='<h2>職人取貨・送回總部</h2>';
+  if(!vehicle){panel.innerHTML=heading+'<p>請先完成騎手與機車資格審核。</p>';return;}
+  async function reload(){
+   panel.innerHTML=heading+'<p>讀取取件任務中…</p>';
+   try{
+    const {tasks}=await request('rider_queue');
+    if(!panel.isConnected||actor!==context.rider)return;
+    panel.innerHTML=heading+(tasks.length?'':'<p>目前沒有待取商品。</p>');
+    for(const task of tasks){
+     const group=document.createElement('section');
+     group.innerHTML='<h3>訂單 '+esc(task.order_id.slice(-8).toUpperCase())+'</h3>';
+     panel.append(group);
+     const fields={order_id:task.order_id,artisan:task.artisan};
+     for(const item of task.items){
+      const row=document.createElement('p');
+      row.textContent=item.name+' ・ '+item.code+' ・ 袋號 '+item.bag;
+      group.append(row);
+      if(task.mine){
+       const input=document.createElement('input');
+       input.placeholder='輸入實物標籤品號';input.setAttribute('aria-label',input.placeholder);
+       group.append(input);
+       addButton(group,'核對品號並確認取件',()=>request('rider_pickup',{...fields,line_id:item.id,code:input.value.trim()}));
+      }
+     }
+     if(!task.mine)addButton(group,'認領這趟取件',()=>request('rider_claim',fields));
+    }
+   }catch{panel.innerHTML=heading+'<p>請確認騎手資格後重新讀取。</p>';}
+  }
+  function addButton(group,label,submit){
+   const button=document.createElement('button');button.type='button';button.className='primary';button.textContent=label;
+   group.append(button);
+   button.onclick=async()=>{
+    if(!panel.isConnected||owner!==account||actor!==context.rider)return;
+    button.disabled=true;
+    try{await submit();await reload();}
+    catch(e){button.disabled=false;toast(e.message==='HUB_ITEM_MISMATCH'?'品號或商品狀態不符，請重新核對。':'任務狀態已變更，請重新讀取。');}
+   };
+  }
+  await reload();
+ }
+
  function renderTasks(forcePicker=false){if(inTrip()&&!forcePicker){renderSelectedTrip();return;}const n=active().length,available=data.available_tasks||[],offered=data.tasks.filter(t=>t.status==='offered');
   if(n>=3){
    if(inTrip()){renderSelectedTrip();return;}
