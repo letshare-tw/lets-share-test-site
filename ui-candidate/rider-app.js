@@ -68,7 +68,7 @@
  function render(){avatarControl?.destroy();avatarControl=null;document.body.classList.remove('pickup-mode','trip-overview-mode');departureControl?.destroy();departureControl=null;restoreTrip();nav();$('action').replaceChildren();
   if(!data?.workspace_id){$('main').innerHTML='<h1>開始騎手測試</h1><div class="card"><p>建立本人隔離工作區後，先完成模擬資格與車輛審核。這不授予正式工作權限。</p><button class="primary" data-act="init">建立本人模擬工作區</button></div>';return;}
   if(!currentId||!data.tasks.some(t=>t.id===currentId))currentId=active()[0]?.id||data.tasks[0]?.id||null;
-  if(tab==='tasks'||tab==='available')renderTasks(tab==='available');else if(tab==='ride')renderRide();else if(tab==='money')renderMoney();else renderProfile();if(['tasks','available','ride'].includes(tab))renderCollections();lock();proofControl?.refresh();cameraControl?.refresh();
+  if(tab==='tasks'||tab==='available')renderTasks(tab==='available');else if(tab==='ride')renderRide();else if(tab==='money')renderMoney();else renderProfile();if(tab==='ride')renderReturnDeliveries();else if(['tasks','available'].includes(tab))renderCollections();lock();proofControl?.refresh();cameraControl?.refresh();
   avatarControl=window.LX_RIDER_AVATAR?.mount({host:$('riderSelfie'),header:$('avatar'),getContext:()=>owner&&data?.workspace_id?{owner,workspace:data.workspace_id,actor,epoch}:null});
  }
 
@@ -164,6 +164,43 @@
    }catch{stop();if(live()&&done<entries.size)status.textContent='相機掃碼暫時無法使用，請輸入標籤品號核對。';}
   }
   camera();await completion;
+ }
+ async function renderReturnDeliveries(){
+  const panel=document.createElement('section');
+  panel.className='card';
+  $('main').prepend(panel);
+  const rider=actor,account=owner;
+  const current=()=>panel.isConnected&&rider===actor&&account===owner;
+  async function refreshQueue(){
+   try{
+    const {items}=await auth.hubRequest('rider_deliveries',{rider},account);
+    if(!current())return;
+    panel.replaceChildren();
+    panel.hidden=!items.length;
+    if(!items.length)return;
+    if(!trip||!tripTasks().length){
+     for(const sibling of Array.from($('main').children))if(sibling!==panel)sibling.remove();
+     $('action').replaceChildren();
+    }
+    panel.innerHTML='<h2>職人取貨・配送至營運總部</h2>';
+    for(const item of items){
+     const row=document.createElement('article');
+     row.innerHTML='<h3>'+esc(item.name)+'</h3><p>訂單 '+esc(item.order_id.slice(-8).toUpperCase())+' ・ '+esc(item.code)+'</p><p>'+(item.delivered?'已送達・待總部簽收':'配送中・目的地：營運總部')+'</p>';
+     panel.append(row);
+     if(item.delivered)continue;
+     const button=document.createElement('button');
+     button.type='button';button.className='primary';button.textContent='確認送達總部';
+     row.append(button);
+     button.onclick=async()=>{
+      if(!current()||!window.confirm('確認已將「'+item.name+'」交到營運總部？'))return;
+      button.disabled=true;
+      try{await auth.hubRequest('rider_deliver',{rider,line_id:item.id},account);await refreshQueue();}
+      catch{if(current()){toast('請重新讀取並確認交付狀態。');button.disabled=false;}}
+     };
+    }
+   }catch{if(current())panel.textContent='總部配送任務讀取失敗，請重新讀取。';}
+  }
+  await refreshQueue();
  }
  async function renderCollections(){
   const panel=document.createElement('section');
