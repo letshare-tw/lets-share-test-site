@@ -110,7 +110,7 @@
   dialog.innerHTML='<div class="row"><h2>掃碼'+action+'</h2><button type="button" class="textbtn" data-close>關閉</button></div><video muted autoplay playsinline></video><form><label>商品品號<input name="code" placeholder="輸入實物標籤品號" autocomplete="off"></label><button class="primary">核對</button></form><p role="status">正在開啟相機…</p><h3></h3><ul></ul>';
   document.body.append(dialog);
   const video=dialog.querySelector('video'),form=dialog.querySelector('form'),status=dialog.querySelector('[role=status]');
-  if(delivery)form.hidden=true;
+  const root=document.documentElement;
   const entries=new Map();
   let stream,busy=false,closed=false,done=0;
   function stop(){stream?.getTracks().forEach(track=>track.stop());video.srcObject=null;}
@@ -130,6 +130,7 @@
    if(!live()||busy)return;
    if(!entry||entry.check.checked){status.textContent=entry?'這件商品已核對。':'品號不在本次清單，請核對標籤。';return;}
    busy=true;
+   status.textContent='正在核對 '+code+'…';
    try{
     await save({line_id:entry.item.id,code});
     if(!live())return;
@@ -141,10 +142,16 @@
    }catch{status.textContent='尚未確認'+action+'，請重新讀取訂單後核對。';}
    finally{busy=false;}
   }
-  form.onsubmit=e=>{e.preventDefault();if(!delivery)verify(form.elements.code.value);};
+  form.onsubmit=e=>{e.preventDefault();verify(form.elements.code.value);};
   dialog.querySelector('[data-close]').onclick=()=>dialog.close();
-  const completion=new Promise(resolve=>dialog.addEventListener('close',()=>{closed=true;stop();clearInterval(guard);dialog.remove();resolve();},{once:true}));
+  const completion=new Promise(resolve=>dialog.addEventListener('close',()=>{closed=true;stop();clearInterval(guard);root.style.overflow=previousOverflow;document.body.style.overflow=previousBodyOverflow;dialog.remove();resolve();},{once:true}));
+  const previousOverflow=root.style.overflow,previousBodyOverflow=document.body.style.overflow;
   dialog.showModal();
+  root.style.overflow='hidden';document.body.style.overflow='hidden';
+  dialog.style.overflowY='auto';dialog.style.overscrollBehavior='contain';
+  dialog.addEventListener('keydown',event=>event.stopPropagation());
+  dialog.addEventListener('click',event=>event.stopPropagation());
+  dialog.addEventListener('touchmove',event=>{if(event.target===dialog)event.preventDefault();},{passive:false});
   const guard=setInterval(()=>{if(!isCurrent()||document.hidden)dialog.close();},250);
   async function camera(){
    try{
@@ -163,7 +170,7 @@
      if(!busy){if(code&&code!==last)await verify(code);last=code;}
      await new Promise(resolve=>setTimeout(resolve,220));
     }
-   }catch{stop();if(live()&&done<entries.size)status.textContent=delivery?'無法掃碼，請確認相機權限，並使用支援掃碼的瀏覽器重新開啟。':'相機掃碼暫時無法使用，請輸入標籤品號核對。';}
+   }catch{stop();if(live()&&done<entries.size)status.textContent='相機掃碼暫時無法使用，請輸入標籤品號核對。';}
   }
   camera();await completion;
  }
