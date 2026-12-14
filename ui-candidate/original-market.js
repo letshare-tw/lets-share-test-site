@@ -4,7 +4,44 @@
  let owner=null,products=[],orders=[],cart=[],checkout=null,loading=false,busy=false,epoch=0;
  const freshCartAdds=new Set();let destinationOwner=null,destination={recipient:'',phone:'',store_code:'',store_name:'',store_address:''};
 function destinationReady(){return destination.recipient.trim().length>=2&&/^09[0-9]{8}$/.test(destination.phone)&&/^[0-9]{6}$/.test(destination.store_code)&&destination.store_name.trim()&&destination.store_address.trim();}
-function destinationMarkup(){return '<section class="card"><h3>7-ELEVEN 門市取貨付款</h3><p class="small muted">測試階段：先查詢門市，再依查詢結果填入；尚未串接門市選取回傳。運費尚未設定，本次測試只計商品金額。</p><p><a href="https://emap.pcsc.com.tw/" target="_blank" rel="noopener noreferrer">查詢7-ELEVEN取貨門市 ↗</a></p>'+[['recipient','取件人姓名',30],['phone','手機號碼',10],['store_code','取貨門市店號（6碼）',6],['store_name','取貨門市名稱',60],['store_address','取貨門市地址',160]].map(([k,label,max])=>'<label style="display:block;margin:12px 0">'+label+'<input class="input" style="width:100%" maxlength="'+max+'" data-hub-destination="'+k+'" value="'+esc(destination[k])+'" '+(['phone','store_code'].includes(k)?'inputmode="numeric"':'')+' autocomplete="off"></label>').join('')+'</section>';}
+const returnParams=new URLSearchParams(location.search);
+const draftKey=()=> 'lx-store-map-'+owner;
+function rememberDraft(state){
+ sessionStorage.setItem(draftKey(),JSON.stringify({state,destination,time:Date.now()}));
+}
+function restoreStore(){
+ if(!owner)return;
+ let draft;
+ try{draft=JSON.parse(sessionStorage.getItem(draftKey()));}catch{return;}
+ if(!draft)return;
+ if(Date.now()-draft.time>3600000){sessionStorage.removeItem(draftKey());return;}
+ Object.assign(destination,draft.destination);
+ if(returnParams.has('storeReturn')){
+  const matches=returnParams.get('storeReturn')===draft.state;
+  const code=returnParams.get('store_code'),name=returnParams.get('store_name'),address=returnParams.get('store_address');
+  if(matches&&/^\d{6}$/.test(code)&&name&&name.length<=60&&address&&address.length<=160){
+   Object.assign(destination,{store_code:code,store_name:name,store_address:address});
+  }else{$('originalCartStatus').textContent='未取得門市，請重新選擇。';}
+  history.replaceState(null,'',location.pathname);
+  for(const key of [...returnParams.keys()])returnParams.delete(key);
+ }
+ sessionStorage.removeItem(draftKey());
+ queueMicrotask(()=>go('cart'));
+}
+function chooseStore(){
+ const state=crypto.randomUUID().replaceAll('-','').slice(0,20);
+ try{rememberDraft(state);}catch{$('originalCartStatus').textContent='瀏覽器無法暫存購物車資料，請允許網站儲存後再選店。';return;}
+ const form=document.createElement('form');
+ form.method='POST';form.action='https://logistics-stage.ecpay.com.tw/Express/map';
+ const fields={MerchantID:'2000933',LogisticsType:'CVS',LogisticsSubType:'UNIMARTC2C',IsCollection:'Y',ExtraData:state,ServerReplyURL:'https://rfwqcrvxyjhtmafnbuyy.supabase.co/functions/v1/checkout-store-return'};
+ for(const [name,value] of Object.entries(fields)){const input=document.createElement('input');input.type='hidden';input.name=name;input.value=value;form.append(input);}
+ document.body.append(form);form.submit();form.remove();
+}
+function destinationMarkup(){
+ const inputs=[['recipient','取件人姓名',30],['phone','手機號碼',10]].map(([k,label,max])=>'<label style="display:block;margin:12px 0">'+label+'<input class="input" style="width:100%" maxlength="'+max+'" data-hub-destination="'+k+'" value="'+esc(destination[k])+'" '+(k==='phone'?'inputmode="tel"':'')+'></label>').join('');
+ const selected=destination.store_code;
+ return '<section class="card"><h3>7-ELEVEN 門市取貨付款</h3>'+inputs+(selected?'<p><b>'+esc(destination.store_name)+'</b>（'+esc(selected)+'）<br>'+esc(destination.store_address)+'</p>':'')+'<button type="button" class="primary" id="chooseStore">'+(selected?'更換門市':'選擇 7-ELEVEN 取貨門市')+'</button><p class="small muted">測試選店會帶回固定門市，本次只計商品金額。</p></section>';
+}
  const key=()=> 'lx-original-cart-'+owner;
  function go(page){document.querySelector('.bottom [data-go="'+page+'"]').click();}
  function message(text){$('originalMarketStatus').textContent=text;}
@@ -15,7 +52,7 @@ function destinationMarkup(){return '<section class="card"><h3>7-ELEVEN 門市�
  function galleryMarkup(photos){const slots=['正面','背面','瑕疵'].map(view=>({view,photo:photos.find(p=>(p.view==='反面'?'背面':p.view)===view)}));if(!slots.some(s=>s.photo)&&photos.length)slots[0].photo=photos[0];const selected=slots.findIndex(s=>s.photo),first=slots[selected];return '<div class="market-gallery"><figure class="market-gallery-main"><img data-gallery-main src="'+esc(first?.photo.data||'')+'" alt="'+esc(first?.view||'商品照片')+'"><figcaption data-gallery-caption aria-live="polite">'+esc(first?.view||'商品照片')+'</figcaption></figure><div class="market-gallery-thumbs" role="group" aria-label="商品照片">'+slots.map((s,i)=>'<button type="button" data-gallery-index="'+i+'" data-gallery-view="'+s.view+'" aria-label="放大'+s.view+'照片" aria-pressed="'+(i===selected)+'" '+(!s.photo?'disabled':'')+'>'+(s.photo?'<img src="'+esc(s.photo.data)+'" alt="">':'<span class="gallery-missing">尚無照片</span>')+'<span>'+s.view+'</span></button>').join('')+'</div></div>';}
  function renderProducts(){const q=(document.querySelector('.top-search input').value||'').trim().toLowerCase(),matches=products.filter(p=>(p.name+' '+p.category+' '+p.condition).toLowerCase().includes(q));$('originalProducts').innerHTML=matches.length?matches.map(product).join(''):'<p class="muted market-empty">'+(products.length?'沒有符合搜尋的商品。':'尚無可下單商品。請同步既有存檔商品，或重新讀取。')+'</p>';}
  function renderCart(){checkout?.destroy();checkout=null;const live=cart.map(c=>({c,p:products.find(p=>p.id===c.id)}));$('originalCartItems').innerHTML=live.length?live.map(({c,p})=>'<article class="market-cart-row">'+(p?'<img src="'+esc(p.photos[0].data)+'" alt="'+esc(p.name)+'">':'')+'<div><b>'+esc(p?.name||'商品目前無法下單')+'</b><p>'+ (p?'NT$'+esc(p.price)+'・1 件':'可能已被下單，請移除後重試。')+'</p><button type="button" class="market-text" data-cart-remove="'+esc(c.id)+'">移除</button></div></article>').join(''):'<div class="empty">🛒<p>購物車目前沒有商品</p></div>';
- if(destinationOwner!==owner){destinationOwner=owner;destination={recipient:'',phone:'',store_code:'',store_name:'',store_address:''};}if(live.length)$('originalCartItems').insertAdjacentHTML('beforeend',destinationMarkup());
+ if(destinationOwner!==owner){destinationOwner=owner;destination={recipient:'',phone:'',store_code:'',store_name:'',store_address:''};restoreStore();}if(live.length)$('originalCartItems').insertAdjacentHTML('beforeend',destinationMarkup());
  const valid=live.length>0&&live.every(x=>x.p),total=live.reduce((n,x)=>n+(x.p?.price||0),0);
  $('originalCartTotal').textContent='貨到付款合計 NT$'+total;$('originalOrders').innerHTML=orders.length?orders.map(o=>api.orderCard(o)).join(''):'<p class="muted">尚無本人測試訂單。</p>';
  $('originalCheckout').replaceChildren();checkout=window.LX_RIDER_ARRIVAL.mount({host:$('originalCheckout'),getKey:()=>owner&&valid&&destinationReady()&&!loading&&!busy?JSON.stringify([cart,destination]):null,labelText:'向右滑動，貨到付款下單',blockedText:!live.length?'請先加入商品':!valid?'請先移除無法下單的商品':'請填寫取件人與取貨門市',pendingText:'正在建立訂單…',onConfirm:async()=>{if(busy)return;busy=true;const submitted=cart.map(x=>({...x}));try{await auth.hubRequest('checkout_711',{confirm_test_only:true,destination:{...destination},items:submitted.map(x=>({product_id:x.id,command_id:x.command}))},owner);cart=cart.filter(c=>!submitted.some(x=>x.id===c.id));saveCart();$('originalCartStatus').textContent='下單成功！職人將備貨交騎手，總部收齊後寄至指定7-ELEVEN門市，取貨付款。';await refresh();}catch(e){$('originalCartStatus').textContent=(window.LX_HUB?.error(e)||api.errorText(e))+' 購物車已保留。';}finally{busy=false;renderCart();}}});
@@ -25,6 +62,7 @@ function destinationMarkup(){return '<section class="card"><h3>7-ELEVEN 門市�
  document.addEventListener('input',e=>{const k=e.target.dataset?.hubDestination;if(k&&Object.hasOwn(destination,k)){destination[k]=e.target.value;checkout?.refresh();}});
  document.querySelector('.top-search input').addEventListener('input',renderProducts);
  document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.id==='chooseStore'&&owner&&!busy){chooseStore();return;}
  if(b.dataset.go==='home'||b.dataset.go==='cart'){if(!busy)refresh();}
  if(b.id==='originalMarketReload'){await refresh();return;}
  if(b.id==='originalSync'){if(busy)return;busy=true;b.disabled=true;try{const n=await api.syncSaved(message);message('已同步 '+n+' 件既有商品；原存檔已保留。');await refresh();}catch(e){message(api.errorText(e));}finally{busy=false;b.disabled=false;}return;}
