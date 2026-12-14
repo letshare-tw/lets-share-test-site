@@ -68,3 +68,8 @@
 @keyframes cart-added-label{0%{background:#09923a;color:#fff;-webkit-text-fill-color:#fff;opacity:.4}38%{opacity:1}100%{background:#e6e6e6;color:#808080;-webkit-text-fill-color:#808080}}
 @keyframes cart-added-pop{0%{opacity:0;transform:translateY(6px) scale(.25,.18);border-radius:10px}24%{opacity:1;transform:translateY(-17px) scale(.79,1.15);border-radius:28%}47%{transform:translateY(1px) scale(1.16,.79);border-radius:50%}65%{transform:translateY(-6px) scale(.94,1.06)}82%{transform:translateY(0) scale(1.035,.97)}100%{opacity:1;transform:translateY(0) scale(1);border-radius:50%}}
 @media(prefers-reduced-motion:reduce){.original-market .cart-added-enter,.original-market .cart-added-enter>.market-add,.original-market .cart-added-enter>.market-added-check{animation:none}}
+
+#originalOrders .commerce-order,.market-cart-row{display:grid;grid-template-columns:clamp(48px,16vw,76px) minmax(0,1fr) max-content;gap:10px;align-items:start}
+.market-cart-row>img,#originalOrders .commerce-order>img{width:100%;height:auto}
+.market-cart-row>div{grid-column:2}
+.line-price{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
